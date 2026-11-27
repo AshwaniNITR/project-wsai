@@ -2,16 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Mail,
-  Facebook,
-  Instagram,
-  Twitter,
-  Linkedin,
-  MapPin,
-  Phone,
-} from "lucide-react";
+import { Mail, Globe, MapPin, Phone, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
+import SeminarLogo from "./SeminarLogo";
+import { SEMINAR_INFO } from "./seminarData";
 
 export default function Contact() {
   const router = useRouter();
@@ -22,104 +16,72 @@ export default function Contact() {
   };
 
   return (
-    <div id="contactus" className="relative">
-      {/* Footer */}
-      <footer className="relative overflow-hidden rounded-t-[2.5rem] bg-gradient-to-br from-[#2b0a59] via-[#4b1d95] to-[#7c3aed] text-white py-14">
-        {/* Glow Effects */}
-        <div className="absolute top-0 left-0 w-72 h-72 bg-purple-500/20 blur-3xl rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-fuchsia-500/20 blur-3xl rounded-full translate-x-1/3 translate-y-1/3"></div>
+    <div id="contactus" className="relative z-10">
+      <footer className="relative overflow-hidden rounded-t-[2.5rem] bg-gradient-to-br from-stone-950 via-teal-950 to-orange-950 text-stone-100 py-14 border-t-2 border-amber-400/35">
+        <div className="absolute top-0 left-0 w-80 h-80 bg-teal-500/20 blur-3xl rounded-full -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-orange-500/20 blur-3xl rounded-full translate-x-1/3 translate-y-1/3" />
+        <div className="absolute top-1/2 left-1/2 w-72 h-72 bg-amber-400/12 blur-3xl rounded-full -translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 container mx-auto px-6 lg:px-10">
           <div className="flex flex-col lg:flex-row justify-between gap-12">
-            {/* Conference Details */}
             <div className="lg:w-2/5">
-              <h3 className="text-2xl font-bold leading-snug tracking-wide">
-                The 34th National Conference on Condensed Matter Days
-                (CMDAYS-2026)
+              <div className="inline-flex items-center gap-2 font-mono px-3.5 py-1 rounded-full bg-gradient-to-r from-teal-500/20 to-orange-500/20 border border-amber-300/40 text-amber-200 text-xs font-bold mb-3">
+                5-Day Hybrid Seminar • {SEMINAR_INFO.dates}
+              </div>
+
+              <h3 className="font-display text-2xl font-extrabold leading-snug tracking-wide bg-gradient-to-r from-amber-100 via-white to-teal-200 bg-clip-text text-transparent">
+                {SEMINAR_INFO.fullTitle}
               </h3>
 
-              <p className="mt-5 text-sm md:text-base leading-7 text-purple-100">
-                CMDAYS-2026 is being organized by the Department of Physics and
-                Astronomy, National Institute of Technology Rourkela from 17th
-                to 19th November, 2026. The conference aims to bring together
-                researchers, academicians, and industry experts working in the
-                field of condensed matter physics and allied domains.
+              <p className="mt-4 text-sm md:text-base leading-7 text-stone-300">
+                Organized by the{" "}
+                <span className="font-semibold text-teal-300">
+                  {SEMINAR_INFO.department}
+                </span>
+                , {SEMINAR_INFO.institute}. Bringing together academia and
+                industry experts on AI/ML, Quantum Electromagnetics, and
+                Antenna/RF Engineering.
               </p>
 
-              {/* Social Icons */}
-              <div className="flex items-center gap-4 mt-8">
+              <div className="flex flex-wrap items-center gap-3 mt-6">
                 {[
-                  {
-                    icon: Twitter,
-                    name: "Twitter",
-                    url: "#",
-                  },
-                  {
-                    icon: Instagram,
-                    name: "Instagram",
-                    url: "#",
-                  },
-                  {
-                    icon: Facebook,
-                    name: "Facebook",
-                    url: "#",
-                  },
-                  {
-                    icon: Linkedin,
-                    name: "LinkedIn",
-                    url: "https://www.linkedin.com/in/condensed-matter-days-946805418/",
-                  },
-                ].map((social) => (
+                  { label: "NIT Rourkela", url: SEMINAR_INFO.links.nitrkl },
+                  { label: "Dept. of ECE", url: SEMINAR_INFO.links.eceDept },
+                ].map((ext) => (
                   <a
-                    key={social.name}
-                    href={social.url}
+                    key={ext.label}
+                    href={ext.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 border border-amber-300/35 text-xs font-bold text-amber-100 hover:bg-gradient-to-r hover:from-amber-400 hover:to-teal-400 hover:text-stone-950 transition-all duration-300"
                   >
-                    <div className="w-11 h-11 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:bg-white hover:scale-110">
-                      <social.icon className="w-5 h-5 text-white group-hover:text-purple-700 transition-colors duration-300" />
-                    </div>
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{ext.label}</span>
+                    <ExternalLink className="w-3 h-3 opacity-75" />
                   </a>
                 ))}
               </div>
             </div>
 
-            {/* Quick Links */}
             <div className="lg:w-1/5">
-              <h3 className="text-xl font-semibold mb-5 text-white">
+              <h3 className="font-display text-xl font-bold mb-5 text-teal-300">
                 Quick Links
               </h3>
 
-              <ul className="space-y-4 text-sm md:text-base">
+              <ul className="space-y-3.5 text-sm md:text-base">
                 {[
-                  {
-                    name: "Home",
-                    href: "/",
-                  },
-                  {
-                    name: "Paper Submission",
-                    href: "/submitPaper",
-                  },
-                  {
-                    name: "Organizing Committee",
-                    href: "/local",
-                  },
-                  {
-                    name:"Registration",
-                    href:"/RegDet"
-                  },
-                  {
-                    name: "Accommodation",
-                    href: "/accommodation",
-                  },
-
+                  { name: "Home", href: "/" },
+                  { name: "About Department", href: "/about" },
+                  { name: "Speakers", href: "/speaker" },
+                  { name: "Organizing Committee", href: "/local" },
+                  { name: "Registration & Fees", href: "/RegDet" },
+                  { name: "Schedule", href: "/schedule" },
                 ].map((item) => (
                   <li key={item.name}>
                     <Link
                       href={item.href}
                       onClick={(e) => handleClick(e, item.href)}
-                      className="text-purple-100 hover:text-white hover:translate-x-1 transition-all duration-300 inline-flex"
+                      className="text-stone-200 hover:text-amber-300 hover:translate-x-1 transition-all duration-300 inline-flex"
                     >
                       {item.name}
                     </Link>
@@ -128,80 +90,96 @@ export default function Contact() {
               </ul>
             </div>
 
-            {/* Contact */}
-            <div className="lg:w-1/4">
-              <h3 className="text-xl font-semibold mb-5">Contact Us</h3>
+            <div className="lg:w-1/3">
+              <h3 className="font-display text-xl font-bold mb-5 text-amber-300">
+                Contact Us
+              </h3>
 
-              <div className="space-y-5 text-sm md:text-base">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-5 h-5 text-purple-200 mt-1" />
-                    <div className="flex flex-col">
-                      <span className="text-white font-medium">Dr. Suryanarayan Dash <span className="text-purple-200 text-sm font-normal">(Convener)</span></span>
-                      <a href="tel:+919337142084" className="text-purple-100 hover:text-white transition-colors">+91-9337142084</a>
-                      <a href="tel:+919438741397" className="text-purple-100 hover:text-white transition-colors">+91-9438741397</a>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-5 h-5 text-purple-200 mt-1" />
-                    <div className="flex flex-col">
-                      <span className="text-white font-medium">Dr. Nilay Maji <span className="text-purple-200 text-sm font-normal">(Co-Convener)</span></span>
-                      <a href="tel:+918250441545" className="text-purple-100 hover:text-white transition-colors">+91-8250441545</a>
-                    </div>
+              <div className="space-y-4 text-sm md:text-base">
+                <div className="flex items-start gap-3">
+                  <Phone className="w-5 h-5 text-teal-300 mt-1 shrink-0" />
+                  <div className="flex flex-col">
+                    <span className="text-white font-semibold">
+                      Dr. Sandip Ghosal{" "}
+                      <span className="text-amber-200 text-xs font-normal">
+                        (Coordinator, Asst. Prof., ECE)
+                      </span>
+                    </span>
+                    <a
+                      href="tel:+916612462470"
+                      className="font-mono text-stone-200 hover:text-teal-300 transition-colors"
+                    >
+                      Tel: +91-661-246-2470
+                    </a>
                   </div>
                 </div>
+
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-purple-200 mt-0.5" />
-                  <Link href="mailto:cmdays2026@nitrkl.ac.in" className="text-purple-100">
-                    cmdays2026@nitrkl.ac.in
+                  <Phone className="w-5 h-5 text-orange-300 mt-1 shrink-0" />
+                  <div className="flex flex-col text-sm">
+                    <span className="text-white font-semibold">
+                      Student Coordinators
+                    </span>
+                    <span className="text-stone-200">
+                      Mr. Angeru Pavan Kumar:{" "}
+                      <a href="tel:+919100459369" className="font-mono hover:text-teal-300">
+                        +91-9100459369
+                      </a>{" "}
+                      (225EC8001@nitrkl.ac.in)
+                    </span>
+                    <span className="text-stone-200 mt-0.5">
+                      Mr. G. Bhargava Ramarao:{" "}
+                      <a href="tel:+917680822464" className="font-mono hover:text-teal-300">
+                        +91-7680822464
+                      </a>{" "}
+                      (225EC8010@nitrkl.ac.in)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Mail className="w-5 h-5 text-amber-300 mt-0.5 shrink-0" />
+                  <Link
+                    href="mailto:ghosals@nitrkl.ac.in"
+                    className="font-mono text-teal-200 hover:text-white underline"
+                  >
+                    ghosals@nitrkl.ac.in
                   </Link>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-purple-200 mt-0.5" />
-                  <span className="text-purple-100 leading-6">
-                    Department of Physics and Astronomy
+                  <MapPin className="w-5 h-5 text-orange-300 mt-0.5 shrink-0" />
+                  <span className="text-stone-200 leading-6">
+                    {SEMINAR_INFO.department}
                     <br />
-                    National Institute of Technology Rourkela
+                    {SEMINAR_INFO.institute}
                     <br />
-                    Odisha, India
+                    {SEMINAR_INFO.address}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent my-10"></div>
+          <div className="w-full h-[2px] bg-gradient-to-r from-teal-400/40 via-amber-400/50 to-orange-500/40 my-10" />
 
-          {/* Bottom Footer */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            {/* Left */}
-            <div className="text-sm text-purple-100 tracking-wide">
-              © 2026 CMDAYS-2026. All Rights Reserved.
+            <div className="text-sm text-stone-300 tracking-wide">
+              © 2027 ECE Seminar • NIT Rourkela. All Rights Reserved.
             </div>
 
-            {/* Center */}
-            <div className="text-center text-xs md:text-sm text-purple-200">
-              Organized by the Department of Physics and Astronomy,
+            <div className="text-center text-xs md:text-sm text-amber-200">
+              Organized by the {SEMINAR_INFO.department},
               <br className="hidden md:block" />
-              National Institute of Technology Rourkela
+              {SEMINAR_INFO.institute}
             </div>
 
-            {/* Logos */}
-            <div className="flex items-center gap-8">
-              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white/10 p-2 backdrop-blur-md border border-white/20">
-                <Image
-                  src="/I3ST-removebg-preview.png"
-                  alt="CMDAYS Logo"
-                  fill
-                  className="object-contain p-1"
-                  sizes="56px"
-                />
+            <div className="flex items-center gap-6">
+              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white/15 p-1.5 backdrop-blur-md border border-teal-300/30 flex items-center justify-center">
+                <SeminarLogo size={44} />
               </div>
 
-              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white/10 p-2 backdrop-blur-md border border-white/20">
+              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white/15 p-2 backdrop-blur-md border border-orange-300/30">
                 <Image
                   src="/nitlogo.png"
                   alt="NIT Rourkela Logo"

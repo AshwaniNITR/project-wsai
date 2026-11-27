@@ -1,20 +1,41 @@
 @import "tailwindcss";
 
 * {
-    scroll-behavior: smooth !important;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  /* Add to your global.css or tailwind.config.js */
+  scroll-behavior: smooth !important;
+}
+
+body {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  background-color: #faf7f2;
+  color: #1c1917;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-fira-code), monospace;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .mobile-optimize {
     transform: translateZ(0);
     backface-visibility: hidden;
     perspective: 1000;
   }
-  
-  /* Reduce motion for users who prefer it */
+
   @media (prefers-reduced-motion: reduce) {
     * {
       animation-duration: 0.01ms !important;
@@ -23,22 +44,7 @@
     }
   }
 }
-@keyframes scrollUp {
-  0% {
-    transform: translateY(0%);
-  }
-  100% {
-    transform: translateY(-50%);
-  }
-}
 
-.animate-scroll {
-  animation: scrollUp 12s linear infinite;
-}
-.animate-scroll:hover {
-  animation-play-state: paused;
-}
-/* Add to your global CSS file */
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -48,46 +54,17 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* For screens 1900px and above, ensure content fills the space */
-@media (min-width: 1900px) {
-  .relative.min-h-screen {
-    min-height: 100vh;
-  }
-  
-  section.relative {
-    min-height: calc(100vh - 80px); /* Adjust based on your navbar height */
-    display: flex;
-    align-items: center;
-  }
-  
-  .grid {
-    align-items: stretch;
-  }
-}
-@keyframes slideFromLeft {
-  0% {
-    transform: translateX(-25px) scale(1.05);
-  }
-
+@keyframes spectrumShift {
+  0%,
   100% {
-    transform: translateX(25px) scale(1.05);
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
   }
 }
 
-@keyframes slideFromRight {
-  0% {
-    transform: translateX(25px) scale(1.05);
-  }
-
-  100% {
-    transform: translateX(-25px) scale(1.05);
-  }
-}
-
-.left-carousel {
-  animation: slideFromLeft 8s linear infinite alternate;
-}
-
-.right-carousel {
-  animation: slideFromRight 8s linear infinite alternate;
+.animate-spectrum {
+  background-size: 200% 200%;
+  animation: spectrumShift 6s ease infinite;
 }

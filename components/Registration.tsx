@@ -1,231 +1,187 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { Calendar, Landmark, ExternalLink, Info, Phone, Mail } from "lucide-react";
+import { SEMINAR_INFO } from "./seminarData";
+
+const FEE_STYLES = [
+  "bg-gradient-to-r from-teal-50 to-emerald-50 border-teal-200/80 text-teal-800",
+  "bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200/80 text-amber-800",
+  "bg-gradient-to-r from-orange-50 to-stone-100 border-orange-300/80 text-orange-800",
+];
 
 export default function FeesPage() {
-  // Fee structure from the image
-  const feeCategories = [
-    { category: "UG/PG student", amount: "2000 INR" },
-    { category: "Research Scholar", amount: "3000 INR" },
-    { category: "Postdoc Researcher", amount: "4000 INR" },
-    { category: "Faculty/Scientist", amount: "5000 INR" },
-    { category: "Industry Personnel", amount: "6000 INR" },
-  ];
-
-  // Additional info rows
-  const infoRows = [
-    {
-      text: "All registration fees are inclusive of 18% GST",
-      highlight: false,
-    },
-    {
-      text: "Author registration fee includes- Registration Kit, Conference Lunch and Banquet Dinner.",
-      highlight: false,
-    },
-    {
-      text: "Papers exceeding 6 pages will be charged at ₹1000 (USD 50) per additional page, up to a maximum of 8 pages. Beyond 8 pages, the charge will be ₹4000 (USD 200) per page",
-      highlight: false,
-    },
-    {
-      text: "For more than one accepted paper, a 40% discount will be given on the registration of the 2nd paper only (e.g. for two papers in the student category, registration fees will be ₹12000 (1st Reg. ₹7500 + 2nd Reg. ₹7500×60%) instead of ₹15000).",
-      highlight: true,
-    },
-    {
-      text: "Registration fees, once paid, are non-refundable.",
-      highlight: false,
-    },
-    {
-      text: "Registration fees for attendees (co-author/non-author/accompanying person) is ₹3500 (without any Registration Kit).",
-      highlight: false,
-    },
-  ];
-
   return (
-    <div className="min-h-screen py-14 px-4 sm:px-6 md:px-8">
+    <div className="min-h-screen py-20 px-4 sm:px-6 md:px-8">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
         <motion.h2
-          className="w-fit mx-auto px-6 py-3 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/20 shadow-lg text-4xl md:text-5xl font-extrabold text-center mb-4 bg-gradient-to-r from-purple-900 via-purple-700 to-purple-900 bg-clip-text text-transparent"
+          className="font-display w-fit mx-auto px-6 py-3 rounded-full bg-[#FFFDF9]/90 backdrop-blur-md border-2 border-orange-200/80 shadow-lg text-3xl md:text-5xl font-extrabold text-center mb-4 bg-gradient-to-r from-stone-900 via-orange-700 to-teal-700 bg-clip-text text-transparent"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
           Registration Details
         </motion.h2>
-        <div className="w-24 h-1.5 bg-gradient-to-r from-purple-900 to-purple-900 mx-auto mb-10 rounded-full"></div>
+        <div className="w-28 h-1.5 bg-gradient-to-r from-teal-700 via-amber-500 to-orange-700 mx-auto mb-10 rounded-full" />
 
-        {/* Main Grid: Fee Table + Bank Details + QR */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Fee Table Card */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="bg-white rounded-2xl shadow-xl overflow-hidden border border-purple-200"
+            className="bg-[#FFFDF9]/95 backdrop-blur-md rounded-2xl shadow-xl overflow-hidden border-2 border-orange-200/80 flex flex-col justify-between"
           >
-            <div className="bg-gradient-to-r from-purple-800 to-purple-700 p-5">
-              <h2 className="text-2xl font-bold text-white text-center">
-                Registration Fees
-              </h2>
-              <p className="text-purple-200 text-center text-sm mt-1">
-                Fee Structure (in INR)
-              </p>
-            </div>
-            <div className="p-4">
-              <div className="space-y-2">
-                {feeCategories.map((item, idx) => (
+            <div>
+              <div className="bg-gradient-to-r from-stone-900 via-orange-950 to-teal-950 p-5">
+                <h2 className="font-display text-2xl font-bold text-white text-center">
+                  Registration Fees
+                </h2>
+                <p className="text-amber-200 text-center text-sm mt-1">
+                  Non-refundable • Inclusive of 18% GST
+                </p>
+              </div>
+              <div className="p-5 space-y-3">
+                {SEMINAR_INFO.fees.map((item, idx) => (
                   <motion.div
-                    key={idx}
+                    key={item.category}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 + idx * 0.05 }}
-                    className="flex justify-between items-center p-3 rounded-lg bg-purple-50 border border-purple-100 hover:shadow-md transition-shadow"
+                    transition={{ delay: 0.1 + idx * 0.06 }}
+                    className={`flex justify-between items-center p-4 rounded-xl border hover:shadow-md transition-shadow ${
+                      FEE_STYLES[idx % FEE_STYLES.length]
+                    }`}
                   >
-                    <span className="font-semibold text-purple-900">
-                      {item.category}
-                    </span>
-                    <span className="text-purple-700 font-bold text-lg">
-                      {item.amount}
-                    </span>
+                    <div>
+                      <span className="font-bold text-stone-900 block">
+                        {item.category}
+                      </span>
+                      <span className="text-xs text-stone-600">{item.note}</span>
+                    </div>
+                    <span className="font-mono font-extrabold text-xl">{item.amount}</span>
                   </motion.div>
                 ))}
               </div>
-              <div className="mt-4 p-3 bg-purple-100 rounded-lg border border-purple-200">
-                {/* <p className="text-purple-800 text-sm font-medium">
-                  <span className="font-bold">Note:</span> The registration fee does not include 18% GST, which will be charged additionally.
-                </p> */}
-                  <p className="text-purple-700 text-sm mt-1">
-                   <span className="font-bold">Registration Fee includes:</span> Registration Kit, conference Lunch, Dinner, access to all technical sections etc.
-                </p>
+            </div>
+
+            <div className="p-5 pt-0 space-y-2.5">
+              <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 flex items-start gap-2.5">
+                <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="text-xs sm:text-sm text-stone-800 space-y-1">
+                  <p className="font-bold">
+                    Note: Registration does not include food and lodging.
+                  </p>
+                  <p>{SEMINAR_INFO.certificateNote}</p>
+                </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Bank Details + QR Card */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white rounded-2xl shadow-xl overflow-hidden border border-purple-200"
+            className="bg-[#FFFDF9]/95 backdrop-blur-md rounded-2xl shadow-xl overflow-hidden border-2 border-teal-200/80 flex flex-col justify-between"
           >
-            <div className="bg-gradient-to-r from-purple-800 to-purple-700 p-5">
-              <h2 className="text-2xl font-bold text-white text-center">
-                Payment Details
-              </h2>
-              <p className="text-purple-200 text-center text-sm mt-1">
-                Bank Transfer via UPI / NEFT / IMPS
-              </p>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="space-y-2">
-                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
-                  <span className="font-semibold text-purple-900">
-                    Account Number:
-                  </span>
-                  <span className="text-purple-700 font-mono font-bold">
-                    36734418111
-                  </span>
+            <div>
+              <div className="bg-gradient-to-r from-teal-900 via-teal-800 to-stone-900 p-5">
+                <div className="flex items-center justify-center gap-2 text-white">
+                  <Landmark className="w-5 h-5 text-amber-300" />
+                  <h2 className="font-display text-2xl font-bold text-center">
+                    Bank A/C Details
+                  </h2>
                 </div>
-                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
-                  <span className="font-semibold text-purple-900">
-                    Account Name:
-                  </span>
-                  <span className="text-purple-700">
-                    Conference, NIT Rourkela
-                  </span>
-                </div>
-                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
-                  <span className="font-semibold text-purple-900">
-                    IFSC Code:
-                  </span>
-                  <span className="text-purple-700 font-mono">SBIN0002109</span>
-                </div>
-                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
-                  <span className="font-semibold text-purple-900">
-                    Bank & Branch:
-                  </span>
-                  <span className="text-purple-700">
-                    SBI, NIT Campus, Rourkela
-                  </span>
-                </div>
-                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
-                  <span className="font-semibold text-purple-900">
-                    Merchant Name:
-                  </span>
-                  <span className="text-purple-700">
-                    CONFERENCE NIT ROURKELA
-                  </span>
-                </div>
-                <div className="flex justify-between items-center pt-1">
-                  <span className="font-semibold text-purple-900">UPI ID:</span>
-                  <span className="text-purple-700 font-mono font-bold">
-                    2804180418@sbi
-                  </span>
-                </div>
+                <p className="text-teal-100 text-center text-sm mt-1">
+                  Deposit registration fee prior to submitting the form
+                </p>
               </div>
 
-              {/* QR Code Placeholder - Replace with actual QR image */}
-              <div className="mt-4 pt-4 border-t border-purple-200">
-                <p className="text-purple-800 text-sm font-medium text-center mb-3">
-                  Scan QR Code for UPI Payment
-                </p>
-                <div className="flex justify-center">
-                  <div className="relative w-36 h-36 bg-purple-100 rounded-xl border-2 border-purple-300 flex items-center justify-center">
-                    {/* Replace the src below with your actual QR image path */}
-                    <Image
-                      src="/qr-placeholder.png"
-                      alt="UPI QR Code"
-                      width={128}
-                      height={128}
-                      className="object-contain"
-                      onError={(e) => {
-                        // Fallback if image not found - show a placeholder box
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = "none";
-                        const parent = target.parentElement;
-                        if (parent) {
-                          const fallback = document.createElement("div");
-                          fallback.className =
-                            "text-purple-600 text-xs text-center p-2";
-                          fallback.innerText = "QR Code\nPlaceholder";
-                          parent.appendChild(fallback);
-                        }
-                      }}
-                    />
-                    {/* If you don't have an image yet, uncomment below line and comment Image */}
-                    {/* <div className="text-purple-600 text-xs text-center p-2">QR Code Placeholder<br />Add your QR image</div> */}
+              <div className="p-5 space-y-3 text-sm">
+                {[
+                  { label: "Account Name", value: SEMINAR_INFO.bankDetails.accountName },
+                  {
+                    label: "Account Number",
+                    value: SEMINAR_INFO.bankDetails.accountNumber,
+                    mono: true,
+                  },
+                  { label: "Bank Name", value: SEMINAR_INFO.bankDetails.bankName },
+                  { label: "Branch Name", value: SEMINAR_INFO.bankDetails.branchName },
+                  {
+                    label: "IFSC Code",
+                    value: SEMINAR_INFO.bankDetails.ifscCode,
+                    mono: true,
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex justify-between items-center border-b border-stone-200 pb-2.5 gap-4"
+                  >
+                    <span className="font-semibold text-stone-700">
+                      {row.label}:
+                    </span>
+                    <span
+                      className={`text-stone-900 font-bold text-right ${
+                        row.mono ? "font-mono tracking-wide text-orange-700" : ""
+                      }`}
+                    >
+                      {row.value}
+                    </span>
                   </div>
-                </div>
-                <p className="text-purple-500 text-xs text-center mt-2">
-                  * Registration fees are non-refundable
+                ))}
+              </div>
+            </div>
+
+            <div className="p-5 pt-2">
+              <div className="p-4 rounded-xl bg-[#FAF7F2] border border-orange-200/70 text-xs sm:text-sm text-stone-700 space-y-1.5">
+                <p className="font-bold text-stone-900">
+                  Need Help with Payment or Registration?
                 </p>
+                <div className="flex flex-wrap gap-4 pt-1">
+                  <a
+                    href="tel:+916612462470"
+                    className="font-mono inline-flex items-center gap-1.5 text-teal-800 font-bold hover:underline"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    {SEMINAR_INFO.contactPhone}
+                  </a>
+                  <a
+                    href={`mailto:${SEMINAR_INFO.contactEmail}`}
+                    className="font-mono inline-flex items-center gap-1.5 text-orange-700 font-bold hover:underline"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    {SEMINAR_INFO.contactEmail}
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Google Form Link */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.25 }}
           className="mb-8"
         >
-          <div className="bg-gradient-to-r from-purple-100 to-purple-50 rounded-xl p-5 border border-purple-200 text-center shadow-md">
-            <h3 className="text-xl font-bold text-purple-900 mb-2">
-              Register Now
+          <div className="bg-gradient-to-r from-[#FFFDF9] via-amber-50/60 to-teal-50/70 rounded-2xl p-6 sm:p-8 border-2 border-orange-200/80 text-center shadow-lg">
+            <div className="inline-flex items-center gap-2 font-mono px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-800 text-xs sm:text-sm font-bold mb-3">
+              <Calendar className="w-4 h-4" />
+              <span>Registration Deadline: {SEMINAR_INFO.registrationDeadline}</span>
+            </div>
+            <h3 className="font-display text-2xl font-extrabold text-stone-900 mb-2">
+              Complete Your Registration
             </h3>
-            <p className="text-purple-700 mb-3">
-              Please fill out the Google Form to complete your registration
+            <p className="text-stone-600 mb-5 max-w-2xl mx-auto text-sm sm:text-base">
+              Please register via the official Google Form after completing your
+              fee payment to the Continuing Education, NIT Rourkela account.
             </p>
             <a
-              href="https://forms.gle/J6YQGo13Pyh5oaUz5"
+              href={SEMINAR_INFO.registrationUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block bg-gradient-to-r from-purple-600 to-purple-500 text-white font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all hover:scale-105"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-700 via-amber-600 to-teal-700 animate-spectrum text-white font-bold px-8 py-3.5 rounded-xl shadow-lg hover:shadow-orange-600/30 transition-all hover:scale-105"
             >
-              Registration Form →
+              <span>Open Registration Form</span>
+              <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         </motion.div>

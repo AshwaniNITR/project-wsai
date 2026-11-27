@@ -1,78 +1,68 @@
-import './globals.css';
-import type { Metadata } from 'next';
-import { Inter} from 'next/font/google';
-import Contact from '../components/contact';
-import Header from '../components/Header';
-import Navbar from '../components/Navbar';
+import "./globals.css";
+import type { Metadata } from "next";
+import { Outfit, Manrope, Fira_Code } from "next/font/google";
+import Contact from "../components/contact";
+import Navbar from "../components/Navbar";
 
-const inter = Inter({ subsets: ['latin'] });
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  weight: ["500", "600", "700", "800", "900"],
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  variable: "--font-fira-code",
+  weight: ["500", "600", "700"],
+});
 
 export const metadata: Metadata = {
-  title: "CMDAYS-2026 | CMDAYS2026 | Condensed Matter Days 2026 | 34th National Conference",
+  title:
+    "AI/ML & Quantum Tech for Antenna/RF Design | 5-Day Seminar | ECE, NIT Rourkela",
   description:
-    "CMDAYS-2026: 34th National Conference. November 17-19, 2026 at NIT Rourkela.",
-   icons: {
+    "A 5-Day Hybrid Seminar on Recent Advancements in AI/ML and Quantum Technology for Antenna/RF Design (22nd – 26th January, 2027), organized by the Department of Electronics and Communication Engineering, NIT Rourkela.",
+  icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.ico",
   },
   keywords: [
-    "CMDAYS-2026",
-    "CMDAYS 2026",
-    "Condensed Matter Days 2026",
-    "CMDAYS2026",
-    "Physics Conferences India",
-    "Physics Conferences 2026",
-    "Physics Conferences NIT Rourkela",
-    "Condensed Matter Days",
-    "34th National Conference ",
-    "NIT Rourkela, Physics",
-    "NIT Rkl conference",
-    "National Institute of Technology Rourkela",
-    
+    "AI/ML Antenna Design",
+    "Quantum Technology RF Design",
+    "Quantum Antenna Toolbox",
+    "ECE Seminar NIT Rourkela",
+    "Qiskit Antenna Seminar",
+    "Quantum Rydberg Receiver",
+    "Physics Informed Machine Learning Electromagnetics",
+    "Edge ML Raspberry Pi ESP32",
+    "NIT Rourkela ECE 2027",
   ],
-
-  authors: [{ name: "CMDAYS 2026 Organizing Committee" }],
-  creator: "CMDAYS 2026",
+  authors: [{ name: "Department of ECE, NIT Rourkela" }],
+  creator: "Department of ECE, NIT Rourkela",
   publisher: "National Institute of Technology Rourkela",
-
   openGraph: {
-    title: "CMDAYS 2026 | CMDAYS2026 – 34th National Conference",
+    title:
+      "5-Day Seminar: AI/ML & Quantum Technology for Antenna/RF Design | NIT Rourkela",
     description:
-      "CMDAYS 2026: 34th National Conference. November 17-19, 2026 at NIT Rourkela.",
-    url: "https://cmdays2026.nitrkl.ac.in",
-    siteName: "CMDAYS2026",
+      "22nd – 26th January, 2027 (Hybrid Mode) • Organized by Department of Electronics and Communication Engineering, NIT Rourkela.",
+    siteName: "ECE Quantum & AI/ML Antenna Seminar 2027",
     type: "website",
     locale: "en_US",
-    images: [
-      {
-        url: "https://cmdays2026.nitrkl.ac.in/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "CMDAYS2026 – 34th National Conference",
-      },
-    ],
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "CMDAYS 2026 | CMDAYS2026 – 34th National Conference",
+    title:
+      "5-Day Seminar: AI/ML & Quantum Technology for Antenna/RF Design | NIT Rourkela",
     description:
-      "Official website of CMDAYS 2026 – 34th National Conference. November 17-19, 2026.",
-    images: ["https://cmdays2026.nitrkl.ac.in/og-image.png"],
-  },
-
-  metadataBase: new URL("https://cmdays2026.nitrkl.ac.in"),
-
-  alternates: {
-    canonical: "https://cmdays2026.nitrkl.ac.in",
-  },
-
-  verification: {
-    google: "Iwlcjx19Ktt5u5c6ssegmwqaQy8VPykY1ds2jjPeDFo",
+      "22nd – 26th January, 2027 (Hybrid Mode) • Department of ECE, NIT Rourkela.",
   },
 };
-
 
 export default function RootLayout({
   children,
@@ -80,16 +70,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-      <meta name="google-site-verification" content="cw1_8gl8nq05FsobxveJq8HUE4BlMFBFEeR_nAitBwQ" />
-      </head>
-      <body className={inter.className + 'bg-transparent antialiased'} suppressHydrationWarning>
-        <Navbar/>
-        <main className="">
-          {children}
-        </main>
-         <Contact/> 
+    <html
+      lang="en"
+      className={`${outfit.variable} ${manrope.variable} ${firaCode.variable}`}
+      suppressHydrationWarning
+    >
+      <body
+        className={`${manrope.className} bg-[#FAF7F2] text-stone-900 antialiased`}
+        suppressHydrationWarning
+      >
+        <Navbar />
+        <main>{children}</main>
+        <Contact />
       </body>
     </html>
   );

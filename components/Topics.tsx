@@ -1,73 +1,72 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef } from "react";
 import Slider from "react-slick";
 import { motion } from "framer-motion";
-import {
-  VscArrowCircleRight,
-  VscArrowCircleLeft,
-} from "react-icons/vsc";
-import { useRouter } from "next/navigation";
-
+import { VscArrowCircleRight, VscArrowCircleLeft } from "react-icons/vsc";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { SEMINAR_INFO } from "./seminarData";
+import {
+  AntennaRadiationSVG,
+  QuantumBlochCircuitSVG,
+  SmithChartSVG,
+  NeuralNetEMSVG,
+  RydbergQuantumReceiverSVG,
+  EdgeMLBoardSVG,
+} from "./SeminarSVGs";
 
-interface CommitteeMember {
-  _id: string;
-  name: string;
-  role: string;
-  category: string;
-  order: number;
-  imageUrl: string;
-}
+const visualModules = [
+  {
+    title: "Forward & Inverse Antenna Design",
+    subtitle: "Microstrip Arrays & Radiation Synthesis",
+    Svg: AntennaRadiationSVG,
+    cardClass: "border-orange-300/80 hover:shadow-orange-400/20",
+    subColor: "text-orange-700",
+  },
+  {
+    title: "Quantum Computing & Qiskit",
+    subtitle: "Quantum Circuits & Antenna Toolbox",
+    Svg: QuantumBlochCircuitSVG,
+    cardClass: "border-teal-300/80 hover:shadow-teal-400/20",
+    subColor: "text-teal-700",
+  },
+  {
+    title: "Physics-Informed AI/ML",
+    subtitle: "Surrogate EM Optimization Networks",
+    Svg: NeuralNetEMSVG,
+    cardClass: "border-amber-300/80 hover:shadow-amber-400/20",
+    subColor: "text-amber-700",
+  },
+  {
+    title: "RF Impedance & S-Parameters",
+    subtitle: "Commercial EM Simulator Integration",
+    Svg: SmithChartSVG,
+    cardClass: "border-teal-300/80 hover:shadow-teal-400/20",
+    subColor: "text-teal-800",
+  },
+  {
+    title: "Quantum Rydberg Receivers",
+    subtitle: "Quantum Sensing & Photonics",
+    Svg: RydbergQuantumReceiverSVG,
+    cardClass: "border-orange-300/80 hover:shadow-orange-400/20",
+    subColor: "text-orange-800",
+  },
+  {
+    title: "Edge ML Deployment",
+    subtitle: "Raspberry Pi, Arduino & ESP-32",
+    Svg: EdgeMLBoardSVG,
+    cardClass: "border-stone-300/80 hover:shadow-stone-400/20",
+    subColor: "text-stone-700",
+  },
+];
 
 const Topics = () => {
-  const sliderRef = useRef<Slider>(null);
   const topicsSliderRef = useRef<Slider>(null);
-  const [members, setMembers] = useState<CommitteeMember[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
-  // Specific roles to display
-  const targetRoles = [
-    "Chief Patron,   Director NIT Rourkela",
-    "Chairperson, NIT Rourkela",
-    "Convener, NIT Rourkela",
-    "Co-Convener, NIT Rourkela",
-    "Secretary, NIT Rourkela",
-    "Treasurer, NIT Rourkela"
-  ];
-
-  // Conference topics data
-  const topics = [
-    "Dielectrics, Ferroelectrics, and Multiferroics",
-    "Energy Storage Devices",
-    "Magnetism and Spintronic Systems",
-    "Nanomaterials and Nanocomposites",
-    "Semiconductor Materials and Devices",
-    "Photoluminescence and Optical Materials",
-    "Spectroscopic Techniques",
-    "Photonics and Optoelectronic Devices",
-    "Photovoltaics and Photocatalysis",
-    "Superconductivity and Low-T Physics",
-    "Strongly Correlated Systems",
-    "Topological Materials",
-    "Disordered Systems and Phase Transitions",
-    "Surface, Interfaces and Thin Films",
-    "Quantum Materials and Devices",
-    "Mesoscopic Phenomena and Junctions",
-    "Nonlinear Physics",
-    "Soft Condensed Matter Physics",
-    "Organic, Inorganic, and Biomaterials and Sensors",
-    "AI and ML for Materials Discovery",
-    "Interdisciplinary Topics Relevant to Condensed Matter Systems",
-  ];
-
-  // Create chunks of 6 topics per slide
-  const topicSlides = [];
-  for (let i = 0; i < topics.length; i += 6) {
-    topicSlides.push(topics.slice(i, i + 6));
+  const topicSlides: string[][] = [];
+  for (let i = 0; i < SEMINAR_INFO.topics.length; i += 6) {
+    topicSlides.push(SEMINAR_INFO.topics.slice(i, i + 6));
   }
 
   const topicsSettings = {
@@ -80,131 +79,20 @@ const Topics = () => {
     autoplay: true,
     autoplaySpeed: 5000,
     responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
+      { breakpoint: 1024, settings: { slidesToShow: 2 } },
+      { breakpoint: 768, settings: { slidesToShow: 1 } },
     ],
   };
 
-  useEffect(() => {
-    const fetchCommitteeData = async () => {
-      try {
-        // Check session storage for cached ALL data
-        const cachedData = sessionStorage.getItem('allCommitteeData');
-        
-        if (cachedData) {
-          // Use cached data
-          const allData: CommitteeMember[] = JSON.parse(cachedData);
-          const filtered = allData.filter(m => targetRoles.includes(m.role));
-          setMembers(filtered.sort((a, b) => a.order - b.order));
-          setLoading(false);
-          return;
-        }
-
-        // Fetch from API if no cached data
-        const response = await fetch('https://cmdays-admin-ten.vercel.app/api/committee');
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch committee data: ${response.status}`);
-        }
-
-        const data: CommitteeMember[] = await response.json();
-        
-        // Store ALL data in session storage
-        sessionStorage.setItem('allCommitteeData', JSON.stringify(data));
-        
-        // Filter for specific roles
-        const filtered = data.filter(m => targetRoles.includes(m.role));
-        setMembers(filtered.sort((a, b) => a.order - b.order));
-        setLoading(false);
-      } catch (err) {
-        console.error('Error fetching committee data:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load committee data');
-        setLoading(false);
-      }
-    };
-
-    fetchCommitteeData();
-  }, []);
-
-  // Create chunks of members for slides (3 members per slide for better visibility)
-  const memberSlides = [];
-  for (let i = 0; i < members.length; i += 3) {
-    memberSlides.push(members.slice(i, i + 3));
-  }
-
-  const settings = {
-    dots: true,
-    infinite: members.length > 3,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: true,
-    autoplaySpeed: 5000,
-    pauseOnHover: true,
-  };
-
-  const goToNext = () => sliderRef.current?.slickNext();
-  const goToPrev = () => sliderRef.current?.slickPrev();
   const goToNextTopics = () => topicsSliderRef.current?.slickNext();
   const goToPrevTopics = () => topicsSliderRef.current?.slickPrev();
 
-  const handleCentralCommittee = () => {
-    router.push('/organizing');
-  };
-
-  const handleAdvisoryCommittee = () => {
-    router.push('/advisory');
-  };
-
-  const handleLocalCommittee = () => {
-    router.push('/local');
-  };
-
-  // Loading state
-  if (loading) {
-    return (
-      <section className="relative py-20 px-4">
-        <div className="flex flex-col items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-700 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading committee members...</p>
-        </div>
-      </section>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <section className="relative py-20 px-4">
-        <div className="flex flex-col items-center justify-center">
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg max-w-md mx-auto text-center">
-            <p className="font-semibold">Error loading committee data</p>
-            <p className="text-sm mt-1">{error}</p>
-            <button 
-              onClick={() => {
-                sessionStorage.removeItem('allCommitteeData');
-                window.location.reload();
-              }}
-              className="mt-3 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors text-sm"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const dotColors = [
+    "from-orange-600 to-amber-500",
+    "from-teal-700 to-emerald-500",
+    "from-amber-600 to-orange-700",
+    "from-teal-600 to-cyan-600",
+  ];
 
   return (
     <section
@@ -212,9 +100,7 @@ const Topics = () => {
       className="relative py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-12"
     >
       <div className="max-w-7xl mx-auto">
-        {/* Conference Themes Section */}
-        <div className="mb-24">
-          {/* Heading */}
+        <div className="mb-12">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -223,42 +109,57 @@ const Topics = () => {
             className="text-center mb-12"
           >
             <div className="inline-block relative">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-purple-900 via-violet-700 to-indigo-600 bg-clip-text text-transparent">
-                Conference Themes
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-stone-900 via-orange-700 to-teal-700 bg-clip-text text-transparent">
+                Seminar Themes &amp; Hands-On Modules
               </h1>
-
-              <div className="w-full h-1 mt-3 rounded-full bg-gradient-to-r from-purple-900 via-violet-700 to-indigo-600"></div>
+              <div className="w-full h-1.5 mt-3 rounded-full bg-gradient-to-r from-teal-700 via-amber-500 to-orange-700" />
             </div>
 
-            <p className="mt-5 text-gray-600 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
-              Explore emerging research areas in condensed matter physics,
-              nanotechnology, materials science, photonics, quantum systems,
-              and interdisciplinary innovations.
+            <p className="mt-5 text-stone-700 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+              Explore AI/ML, Quantum Electromagnetics, Qiskit, Quantum Antenna
+              Toolbox, Rydberg Receivers, Edge ML hardware deployment, and
+              commercial EM simulator integration.
             </p>
           </motion.div>
 
-          {/* Topics Slider */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
+            {visualModules.map((mod, idx) => (
+              <motion.div
+                key={mod.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                viewport={{ once: true }}
+                className={`rounded-3xl border-2 ${mod.cardClass} bg-[#FFFDF9]/92 backdrop-blur-xl shadow-lg hover:-translate-y-1.5 transition-all duration-300 p-5 flex flex-col items-center text-center`}
+              >
+                <div className="w-full h-40 mb-3 flex items-center justify-center">
+                  <mod.Svg className="w-full h-full max-w-[240px]" />
+                </div>
+                <h3 className="font-display text-base font-extrabold text-stone-900">
+                  {mod.title}
+                </h3>
+                <p className={`text-xs font-bold mt-1 ${mod.subColor}`}>
+                  {mod.subtitle}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+
           <div className="relative px-8 md:px-12">
-            {/* Mobile Arrows */}
             <div className="block md:hidden">
               <button
                 onClick={goToPrevTopics}
-                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg rounded-full p-2 transition"
+                aria-label="Previous topics"
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/95 hover:bg-white shadow-lg rounded-full p-2 transition"
               >
-                <VscArrowCircleLeft
-                  className="text-purple-700"
-                  size={30}
-                />
+                <VscArrowCircleLeft className="text-orange-700" size={30} />
               </button>
-
               <button
                 onClick={goToNextTopics}
-                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg rounded-full p-2 transition"
+                aria-label="Next topics"
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/95 hover:bg-white shadow-lg rounded-full p-2 transition"
               >
-                <VscArrowCircleRight
-                  className="text-purple-700"
-                  size={30}
-                />
+                <VscArrowCircleRight className="text-orange-700" size={30} />
               </button>
             </div>
 
@@ -268,29 +169,23 @@ const Topics = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 25 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: index * 0.1,
-                    }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
                     viewport={{ once: true }}
-                    className="min-h-[380px] rounded-3xl border border-white/30 bg-white/80 backdrop-blur-lg shadow-2xl p-6 sm:p-8"
+                    className="min-h-[340px] rounded-3xl border-2 border-orange-200/80 bg-[#FFFDF9]/92 backdrop-blur-lg shadow-xl p-6 sm:p-8"
                   >
-                    <ul className="space-y-5">
+                    <ul className="space-y-4">
                       {slide.map((topic, i) => (
-                        <motion.li
+                        <li
                           key={i}
-                          initial={{ opacity: 0, x: -15 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          transition={{
-                            duration: 0.3,
-                            delay: i * 0.08,
-                          }}
-                          viewport={{ once: true }}
-                          className="relative pl-6 text-sm sm:text-base text-gray-700 leading-relaxed font-medium"
+                          className="relative pl-6 text-sm sm:text-base text-stone-800 leading-relaxed font-semibold"
                         >
-                          <span className="absolute left-0 top-2 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-purple-700 to-indigo-600"></span>
+                          <span
+                            className={`absolute left-0 top-2 w-2.5 h-2.5 rounded-full bg-gradient-to-r ${
+                              dotColors[i % dotColors.length]
+                            }`}
+                          />
                           {topic}
-                        </motion.li>
+                        </li>
                       ))}
                     </ul>
                   </motion.div>
@@ -298,35 +193,25 @@ const Topics = () => {
               ))}
             </Slider>
 
-            {/* Desktop Arrows */}
             <div className="hidden md:block">
               <button
                 onClick={goToPrevTopics}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 z-10 bg-white hover:bg-gray-50 shadow-xl rounded-full p-2 transition"
+                aria-label="Previous topics"
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 z-10 bg-white hover:bg-orange-50 shadow-xl rounded-full p-2 transition"
               >
-                <VscArrowCircleLeft
-                  className="text-purple-700"
-                  size={36}
-                />
+                <VscArrowCircleLeft className="text-orange-700" size={36} />
               </button>
-
               <button
                 onClick={goToNextTopics}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 z-10 bg-white hover:bg-gray-50 shadow-xl rounded-full p-2 transition"
+                aria-label="Next topics"
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 z-10 bg-white hover:bg-orange-50 shadow-xl rounded-full p-2 transition"
               >
-                <VscArrowCircleRight
-                  className="text-purple-700"
-                  size={36}
-                />
+                <VscArrowCircleRight className="text-orange-700" size={36} />
               </button>
             </div>
           </div>
         </div>
-
-        
       </div>
-      
-      
     </section>
   );
 };
