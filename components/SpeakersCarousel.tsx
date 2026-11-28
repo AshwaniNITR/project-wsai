@@ -15,7 +15,6 @@ const ACCENTS: ("cyan" | "rose" | "violet" | "emerald" | "amber")[] = [
 
 const TAPE_ITEMS = [
   "TENTATIVE SPEAKERS",
-  "MORE SPEAKERS TO BE ADDED",
   "HANDS-ON SIMULATION DEMOS BY ACADEMIA & INDUSTRY",
   "IITs • IISc • DRDO • NIT ROURKELA",
   "AI/ML & QUANTUM ANTENNA / RF DESIGN",

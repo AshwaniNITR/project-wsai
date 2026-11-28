@@ -22,7 +22,7 @@ const firaCode = Fira_Code({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ece-quantum-ai-seminar.nitrkl.ac.in"),
+  metadataBase: new URL("https://project-wsai.vercel.app"),
   title:
     "AI/ML & Quantum Tech for Antenna/RF Design | 5-Day Seminar | ECE, NIT Rourkela",
   description:
