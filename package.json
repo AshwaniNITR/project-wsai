@@ -1,7 +1,7 @@
 {
-  "name": "nextjs-conference",
+  "name": "ece-quantum-ai-seminar",
   "version": "1.0.0",
-  "description": "A statically generated conference website using Next.js",
+  "description": "5-Day Hybrid Seminar on AI/ML and Quantum Technology for Antenna/RF Design - ECE, NIT Rourkela",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -37,7 +37,7 @@
     "@types/react": "19.0.10",
     "@types/react-slick": "^0.23.13",
     "@types/secp256k1": "^4.0.7",
-    "baseline-browser-mapping": "^2.9.19",
+    "baseline-browser-mapping": "^2.11.40",
     "typescript": "5.8.2"
   }
 }

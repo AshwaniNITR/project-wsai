@@ -27,7 +27,7 @@ export interface SeminarCommitteeMember {
 export const SEMINAR_INFO = {
   shortTitle: "AI/ML & Quantum Tech for Antenna/RF",
   badgeLabel: "5-Day Hybrid Seminar • ECE Dept, NIT Rourkela",
-  headlinePrefix: "A 5-Day Seminar on",
+  headlinePrefix: "A 5-Day Seminar",
   fullTitle:
     "Recent Advancements in AI/ML and Quantum Technology for Antenna/RF Design",
   mode: "Hybrid Mode",

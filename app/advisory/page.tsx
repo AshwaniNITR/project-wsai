@@ -12,7 +12,6 @@ export default function TentativeAdvisoryPage() {
           <CommitteeSection
             title="Tentative Resource Persons & Advisory"
             category="Central Advisory Committee"
-            description="Tentative academic and industry experts (More to be added)"
           />
         </div>
       </section>

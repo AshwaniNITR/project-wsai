@@ -2,9 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Radio, Atom, Cpu, RotateCw } from "lucide-react";
+import { Radio, Atom, Cpu, RotateCw, Disc, Waves, Layers } from "lucide-react";
 
-type DemoMode = "antenna" | "bloch" | "neural";
+type DemoMode = "antenna" | "bloch" | "neural" | "dish" | "rydberg" | "mimo";
 
 export default function QuantumRF3DShowcase() {
   const [mode, setMode] = useState<DemoMode>("antenna");
@@ -73,6 +73,7 @@ export default function QuantumRF3DShowcase() {
       const scale = Math.min(width, height) * 0.42;
       const { rx, ry } = rotRef.current;
 
+      // Ground polar reference rings
       const floorColors = ["rgba(15, 118, 110, 0.35)", "rgba(194, 65, 12, 0.28)"];
       [1.15, 0.85].forEach((rad, rIdx) => {
         ctx.strokeStyle = floorColors[rIdx];
@@ -80,7 +81,7 @@ export default function QuantumRF3DShowcase() {
         ctx.beginPath();
         for (let i = 0; i <= 48; i++) {
           const a = (i / 48) * Math.PI * 2;
-          const p = project(Math.cos(a) * rad, 0.85, Math.sin(a) * rad, rx, ry, cx, cy, scale);
+          const p = project(Math.cos(a) * rad, 0.88, Math.sin(a) * rad, rx, ry, cx, cy, scale);
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
@@ -108,7 +109,6 @@ export default function QuantumRF3DShowcase() {
           pts.push(row);
         }
 
-        // Copper -> Gold -> Signal Teal gain color ramp
         for (let i = 0; i < thetaSteps; i++) {
           for (let j = 0; j < phiSteps; j++) {
             const p1 = pts[i][j];
@@ -234,7 +234,7 @@ export default function QuantumRF3DShowcase() {
         ctx.fillText("|1⟩", bot.x - 10, bot.y + 16);
         ctx.fillStyle = "#c2410c";
         ctx.fillText("|ψ⟩", tip.x + 10, tip.y - 4);
-      } else {
+      } else if (mode === "neural") {
         const layerConfigs = [
           { x: -0.95, count: 5, radius: 0.55, color: "#0f766e" },
           { x: -0.32, count: 6, radius: 0.72, color: "#14b8a6" },
@@ -279,6 +279,233 @@ export default function QuantumRF3DShowcase() {
           ctx.fill();
           ctx.stroke();
         }
+      } else if (mode === "dish") {
+        // 3D Parabolic Reflector Dish & Radiating TE Wavefront
+        const rings = 9;
+        const segs = 26;
+        const dishPts: { x: number; y: number; z: number }[][] = [];
+        for (let i = 0; i <= rings; i++) {
+          const rf = i / rings;
+          const row: { x: number; y: number; z: number }[] = [];
+          for (let j = 0; j <= segs; j++) {
+            const ang = (j / segs) * Math.PI * 2;
+            const px = rf * 1.05 * Math.cos(ang);
+            const pz = rf * 1.05 * Math.sin(ang);
+            const py = 0.56 - rf * rf * 0.58;
+            row.push(project(px, py, pz, rx, ry, cx, cy, scale));
+          }
+          dishPts.push(row);
+        }
+
+        for (let i = 0; i < rings; i++) {
+          for (let j = 0; j < segs; j++) {
+            const a = dishPts[i][j];
+            const b = dishPts[i + 1][j];
+            const c = dishPts[i][j + 1];
+            ctx.strokeStyle =
+              i % 2 === 0 ? "rgba(194, 65, 12, 0.72)" : "rgba(15, 118, 110, 0.65)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(c.x, c.y);
+            ctx.stroke();
+          }
+        }
+
+        const feedPos = project(0, -0.45, 0, rx, ry, cx, cy, scale);
+        [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].forEach((ang) => {
+          const rim = project(1.0 * Math.cos(ang), -0.02, 1.0 * Math.sin(ang), rx, ry, cx, cy, scale);
+          ctx.strokeStyle = "#1c1917";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(rim.x, rim.y);
+          ctx.lineTo(feedPos.x, feedPos.y);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = "#d97706";
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(feedPos.x, feedPos.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Expanding TE wavefront rings
+        for (let w = 0; w < 5; w++) {
+          const phase = (t * 0.75 + w * 0.2) % 1;
+          const yOff = -0.45 - phase * 0.85;
+          const rad = 0.16 + phase * 0.82;
+          const alpha = (1 - phase) * 0.88;
+          ctx.strokeStyle =
+            w % 2 === 0
+              ? `rgba(15, 118, 110, ${alpha.toFixed(2)})`
+              : `rgba(194, 65, 12, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let k = 0; k <= 36; k++) {
+            const ang = (k / 36) * Math.PI * 2;
+            const p = project(Math.cos(ang) * rad, yOff, Math.sin(ang) * rad, rx, ry, cx, cy, scale);
+            if (k === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+      } else if (mode === "rydberg") {
+        // 3D Rydberg Atomic Vapor Cell + Crossing Probe/Coupling Lasers + Helical RF Wave
+        const bw = 0.65;
+        const bh = 0.36;
+        const bd = 0.36;
+        const corners = [
+          [-bw, -bh, -bd],
+          [bw, -bh, -bd],
+          [bw, bh, -bd],
+          [-bw, bh, -bd],
+          [-bw, -bh, bd],
+          [bw, -bh, bd],
+          [bw, bh, bd],
+          [-bw, bh, bd],
+        ].map(([x, y, z]) => project(x, y, z, rx, ry, cx, cy, scale));
+
+        const edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7],
+        ];
+        ctx.strokeStyle = "rgba(15, 118, 110, 0.78)";
+        ctx.lineWidth = 2;
+        edges.forEach(([i, j]) => {
+          ctx.beginPath();
+          ctx.moveTo(corners[i].x, corners[i].y);
+          ctx.lineTo(corners[j].x, corners[j].y);
+          ctx.stroke();
+        });
+
+        // Probe & Coupling Counter-propagating Laser Beams
+        const beamL = project(-1.25, 0, 0, rx, ry, cx, cy, scale);
+        const beamR = project(1.25, 0, 0, rx, ry, cx, cy, scale);
+        ctx.strokeStyle = "rgba(194, 65, 12, 0.85)";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(beamL.x, beamL.y);
+        ctx.lineTo(beamR.x, beamR.y);
+        ctx.stroke();
+
+        const coupT = project(0, -1.05, 0, rx, ry, cx, cy, scale);
+        const coupB = project(0, 0.88, 0, rx, ry, cx, cy, scale);
+        ctx.strokeStyle = "rgba(20, 184, 166, 0.82)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(coupT.x, coupT.y);
+        ctx.lineTo(coupB.x, coupB.y);
+        ctx.stroke();
+
+        // Rydberg Electron Orbital Rings around atomic cloud
+        const center = project(0, 0, 0, rx, ry, cx, cy, scale);
+        [0.18, 0.28].forEach((orbR, idx) => {
+          ctx.strokeStyle = idx === 0 ? "#d97706" : "#0f766e";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let k = 0; k <= 36; k++) {
+            const a = (k / 36) * Math.PI * 2;
+            const pt =
+              idx === 0
+                ? project(Math.cos(a) * orbR, Math.sin(a) * orbR * 0.5, Math.sin(a) * orbR * 0.85, rx, ry, cx, cy, scale)
+                : project(Math.cos(a) * orbR, Math.sin(a) * orbR * 0.85, -Math.sin(a) * orbR * 0.5, rx, ry, cx, cy, scale);
+            if (k === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        });
+        ctx.fillStyle = "#c2410c";
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Incoming 3D Helical RF Wave along Z-axis
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let k = 0; k <= 44; k++) {
+          const u = k / 44;
+          const pz = -1.25 + u * 2.5;
+          const amp = 0.24 * Math.sin(u * Math.PI * 5 - t * 3.5);
+          const ampy = 0.24 * Math.cos(u * Math.PI * 5 - t * 3.5);
+          const wp = project(amp, ampy, pz, rx, ry, cx, cy, scale);
+          if (k === 0) ctx.moveTo(wp.x, wp.y);
+          else ctx.lineTo(wp.x, wp.y);
+        }
+        ctx.stroke();
+      } else {
+        // 3D 2x2 MIMO Patch Antenna Array & Orthogonal E/H Waves
+        const drawQuad = (pts: [number, number, number][], fill: string, stroke: string, lw = 1.8) => {
+          const proj = pts.map(([x, y, z]) => project(x, y, z, rx, ry, cx, cy, scale));
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          proj.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        };
+
+        // Dielectric Substrate Slab
+        drawQuad(
+          [[-1.05, 0.35, -0.85], [1.05, 0.35, -0.85], [1.05, 0.35, 0.85], [-1.05, 0.35, 0.85]],
+          "rgba(15, 118, 110, 0.22)",
+          "rgba(15, 118, 110, 0.85)",
+          2
+        );
+
+        // 2x2 Copper Microstrip Patches + Quarter-Wave Feeds
+        [
+          [-0.48, -0.38],
+          [0.48, -0.38],
+          [-0.48, 0.38],
+          [0.48, 0.38],
+        ].forEach(([px, pz], idx) => {
+          drawQuad(
+            [
+              [px - 0.25, 0.31, pz - 0.2],
+              [px + 0.25, 0.31, pz - 0.2],
+              [px + 0.25, 0.31, pz + 0.2],
+              [px - 0.25, 0.31, pz + 0.2],
+            ],
+            idx % 2 === 0 ? "rgba(194, 65, 12, 0.72)" : "rgba(217, 119, 6, 0.68)",
+            "#1c1917",
+            1.6
+          );
+          const feedA = project(px, 0.31, pz + (pz > 0 ? 0.2 : -0.2), rx, ry, cx, cy, scale);
+          const feedB = project(0, 0.31, 0, rx, ry, cx, cy, scale);
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(feedA.x, feedA.y);
+          ctx.lineTo(feedB.x, feedB.y);
+          ctx.stroke();
+        });
+
+        // Orthogonal E-plane (Copper) & H-plane (Teal) Propagating Waves
+        for (let plane = 0; plane < 2; plane++) {
+          ctx.strokeStyle = plane === 0 ? "#c2410c" : "#0f766e";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 32; i++) {
+            const u = i / 32;
+            const y = 0.26 - u * 1.25;
+            const amp = Math.sin(u * 6.5 - t * 3.8) * 0.42 * (0.35 + 0.65 * u);
+            const pt =
+              plane === 0
+                ? project(amp, y, 0, rx, ry, cx, cy, scale)
+                : project(0, y, amp, rx, ry, cx, cy, scale);
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        }
       }
 
       animId = requestAnimationFrame(render);
@@ -308,8 +535,18 @@ export default function QuantumRF3DShowcase() {
     rotRef.current.dragging = false;
   };
 
+  const equationMap: Record<DemoMode, string> = {
+    antenna: "r(θ,φ) = |sin θ|¹·³⁵",
+    bloch: "|ψ⟩ = cos(θ/2)|0⟩ + eⁱᵠsin(θ/2)|1⟩",
+    neural: "PINN(Geometry) → S₁₁, Gain",
+    dish: "G = (πD / λ)² · ηₐ",
+    rydberg: "Ω_RF = μ_d · E / ħ",
+    mimo: "[S]₂₁ Coupling < −25 dB",
+  };
+
   const tabs: {
     id: DemoMode;
+    plate: string;
     label: string;
     subtitle: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -318,14 +555,16 @@ export default function QuantumRF3DShowcase() {
   }[] = [
     {
       id: "antenna",
+      plate: "Model 01",
       label: "3D Antenna Pattern",
-      subtitle: "Phased-array far-field radiation lobe mesh",
+      subtitle: "Phased-array far-field lobe mesh",
       icon: Radio,
       activeGrad: "from-orange-700 via-amber-600 to-orange-600",
       iconBg: "bg-orange-100 text-orange-700",
     },
     {
       id: "bloch",
+      plate: "Model 02",
       label: "3D Quantum Bloch Sphere",
       subtitle: "Qiskit qubit state |ψ⟩ precession",
       icon: Atom,
@@ -334,39 +573,67 @@ export default function QuantumRF3DShowcase() {
     },
     {
       id: "neural",
+      plate: "Model 03",
       label: "3D PIML Neural Lattice",
-      subtitle: "Physics-informed ML surrogate EM network",
+      subtitle: "Physics-informed ML EM surrogate",
       icon: Cpu,
       activeGrad: "from-stone-900 via-orange-900 to-teal-900",
       iconBg: "bg-amber-100 text-amber-800",
     },
+    {
+      id: "dish",
+      plate: "Model 04",
+      label: "3D Parabolic Reflector",
+      subtitle: "High-gain reflector dish & TE wavefront",
+      icon: Disc,
+      activeGrad: "from-amber-700 via-orange-700 to-stone-800",
+      iconBg: "bg-orange-100 text-amber-800",
+    },
+    {
+      id: "rydberg",
+      plate: "Model 05",
+      label: "3D Rydberg RF Receiver",
+      subtitle: "Atomic vapor cell & EIT laser sensor",
+      icon: Waves,
+      activeGrad: "from-teal-900 via-cyan-800 to-amber-700",
+      iconBg: "bg-teal-100 text-teal-700",
+    },
+    {
+      id: "mimo",
+      plate: "Model 06",
+      label: "3D 2×2 MIMO Patch PCB",
+      subtitle: "Microstrip array & E/H field waves",
+      icon: Layers,
+      activeGrad: "from-orange-800 via-stone-800 to-teal-800",
+      iconBg: "bg-stone-200 text-stone-800",
+    },
   ];
 
   return (
-    <section className="relative py-16 px-4 sm:px-6 lg:px-12 overflow-hidden">
+    <section className="relative py-12 px-4 sm:px-6 lg:px-12 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-10"
+          className="text-center mb-8"
         >
           <span className="inline-flex items-center gap-2 font-mono px-4 py-1.5 rounded-full bg-[#FFFDF9] border border-orange-300 text-orange-800 text-xs font-bold uppercase tracking-wider mb-3">
             <RotateCw className="w-3.5 h-3.5 animate-spin text-teal-700" style={{ animationDuration: "8s" }} />
-            Interactive 3D Seminar Visualizer
+            Interactive 3D Seminar Visualizer • 6 Models
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-stone-900 via-orange-700 to-teal-700 bg-clip-text text-transparent">
             Explore 3D EM, Quantum &amp; AI Models
           </h2>
-          <p className="mt-3 text-stone-700 text-sm sm:text-base max-w-2xl mx-auto">
-            Drag to rotate in 3D space and switch between the core computational pillars covered in the 5-day seminar.
+          <p className="mt-2.5 text-stone-700 text-sm sm:text-base max-w-2xl mx-auto">
+            Drag to rotate in 3D space and switch across 6 core computational models covered in the 5-day seminar.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 bg-[#FFFDF9]/90 backdrop-blur-xl rounded-3xl border-2 border-orange-200/80 shadow-2xl p-4 sm:p-6 relative overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-6 bg-[#FFFDF9]/95 backdrop-blur-xl rounded-3xl border-2 border-orange-200/80 shadow-2xl p-4 sm:p-5 relative overflow-hidden flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-teal-600 animate-pulse" />
                 <span className="font-mono text-xs font-bold text-stone-800 uppercase tracking-wider">
@@ -374,15 +641,11 @@ export default function QuantumRF3DShowcase() {
                 </span>
               </div>
               <span className="text-xs font-mono font-bold text-orange-800 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
-                {mode === "antenna"
-                  ? "r(θ,φ) = |sin θ|¹·³⁵"
-                  : mode === "bloch"
-                  ? "|ψ⟩ = cos(θ/2)|0⟩ + eⁱᵠsin(θ/2)|1⟩"
-                  : "PINN(Geometry) → S₁₁, Gain"}
+                {equationMap[mode]}
               </span>
             </div>
 
-            <div className="relative w-full h-[320px] sm:h-[380px] rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-[#FFFDF9] to-teal-50/40 border border-stone-200/80 overflow-hidden cursor-grab active:cursor-grabbing">
+            <div className="relative flex-1 w-full min-h-[300px] sm:min-h-[360px] rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-[#FFFDF9] to-teal-50/40 border border-stone-200/80 overflow-hidden cursor-grab active:cursor-grabbing">
               <canvas
                 ref={canvasRef}
                 onPointerDown={handlePointerDown}
@@ -394,30 +657,41 @@ export default function QuantumRF3DShowcase() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-stretch">
             {tabs.map((tab) => {
               const active = mode === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setMode(tab.id)}
-                  className={`w-full text-left p-5 rounded-2xl border-2 transition-all duration-300 flex items-start gap-4 ${
+                  className={`w-full text-left p-4 rounded-2xl border-2 transition-all duration-300 flex flex-col justify-between gap-2.5 ${
                     active
-                      ? `bg-gradient-to-r ${tab.activeGrad} text-white border-white/40 shadow-xl scale-[1.02]`
-                      : "bg-[#FFFDF9]/90 backdrop-blur-md text-stone-800 border-orange-200/75 shadow-md hover:shadow-lg hover:border-teal-500"
+                      ? `bg-gradient-to-br ${tab.activeGrad} text-white border-amber-300/60 shadow-xl scale-[1.02]`
+                      : "bg-[#FFFDF9]/95 backdrop-blur-md text-stone-800 border-orange-200/75 shadow-md hover:shadow-lg hover:border-teal-500"
                   }`}
                 >
-                  <div
-                    className={`p-3 rounded-xl shrink-0 ${
-                      active ? "bg-white/20 text-white" : tab.iconBg
-                    }`}
-                  >
-                    <tab.icon className="w-6 h-6" />
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <div
+                      className={`p-2.5 rounded-xl shrink-0 ${
+                        active ? "bg-white/20 text-white" : tab.iconBg
+                      }`}
+                    >
+                      <tab.icon className="w-5 h-5" />
+                    </div>
+                    <span
+                      className={`font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${
+                        active
+                          ? "bg-white/20 text-amber-100"
+                          : "bg-stone-100 text-stone-500 border border-stone-200"
+                      }`}
+                    >
+                      {tab.plate}
+                    </span>
                   </div>
                   <div>
-                    <h3 className="font-display font-bold text-lg">{tab.label}</h3>
+                    <h3 className="font-display font-bold text-base leading-snug">{tab.label}</h3>
                     <p
-                      className={`text-xs sm:text-sm mt-1 ${
+                      className={`text-xs mt-1 leading-relaxed ${
                         active ? "text-white/90" : "text-stone-600"
                       }`}
                     >

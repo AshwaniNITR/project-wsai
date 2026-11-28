@@ -86,7 +86,6 @@ const Hero = () => {
                 }`}
               >
                 <div className="inline-flex items-center gap-2.5 font-mono text-xs xl:text-sm font-bold text-stone-900 tracking-wide backdrop-blur-md bg-[#FFFDF9]/90 border border-teal-400/70 shadow-md px-6 py-2 rounded-full">
-                  <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-teal-600 to-orange-600 animate-pulse" />
                   <span>
                     {SEMINAR_INFO.headlinePrefix} • {SEMINAR_INFO.mode}
                   </span>

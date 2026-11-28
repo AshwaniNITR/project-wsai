@@ -109,9 +109,9 @@ const Topics = () => {
             className="text-center mb-12"
           >
             <div className="inline-block relative">
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-stone-900 via-orange-700 to-teal-700 bg-clip-text text-transparent">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-stone-900 via-orange-700 to-teal-700 bg-clip-text text-transparent">
                 Seminar Themes &amp; Hands-On Modules
-              </h1>
+              </h2>
               <div className="w-full h-1.5 mt-3 rounded-full bg-gradient-to-r from-teal-700 via-amber-500 to-orange-700" />
             </div>
 

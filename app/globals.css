@@ -10,6 +10,40 @@ body {
   color: #1c1917;
 }
 
+::selection {
+  background-color: rgba(194, 65, 12, 0.18);
+  color: #1c1917;
+}
+
+/* Refined Copper-PCB & Signal Teal Scrollbar (WebKit / Chromium / Safari) */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3ece1;
+  border-left: 1px solid rgba(194, 65, 12, 0.16);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c2410c 0%, #d97706 50%, #0f766e 100%);
+  border-radius: 9999px;
+  border: 2px solid #f3ece1;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ea580c 0%, #f59e0b 50%, #14b8a6 100%);
+}
+
+/* Firefox fallback without disabling Chromium custom gradient scrollbar */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: #c2410c #f3ece1;
+    scrollbar-width: thin;
+  }
+}
+
 h1,
 h2,
 h3,
@@ -49,6 +83,10 @@ pre,
   perspective: 1000px;
 }
 
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
 .backface-hidden {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -67,4 +105,64 @@ pre,
 .animate-spectrum {
   background-size: 200% 200%;
   animation: spectrumShift 6s ease infinite;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeScrollReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-tape {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-ticker {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-ticker-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 28s linear infinite;
+  will-change: transform;
+}
+
+.marquee-pause-group:hover .animate-marquee-tape,
+.marquee-pause-group:hover .animate-marquee-ticker,
+.marquee-pause-group:hover .animate-marquee-ticker-reverse {
+  animation-play-state: paused;
+}
+
+@keyframes cursorWavePulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.cursor-wave-burst {
+  animation: cursorWavePulse 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
